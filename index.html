@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小红书高定 LIVE 实况动效参考库（23 种 · 按图片张数由少到多）</title>
+<style>
+  :root {
+    --bg: #0c090b;
+    --surface: #161114;
+    --surface-2: #1f171b;
+    --border: rgba(242, 214, 178, 0.14);
+    --border-hover: rgba(242, 214, 178, 0.44);
+    --gold: #e6c697;
+    --gold-soft: rgba(230, 198, 151, 0.14);
+    --text: #f5efe9;
+    --muted: #a99b96;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 20% 0%, #241018 0%, var(--bg) 48%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(16px);
+    background: rgba(12, 9, 11, 0.88);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--gold);
+  }
+  .brand p {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .tab-btn.active {
+    background: var(--gold);
+    color: #160d10;
+    font-weight: 600;
+  }
+  .search-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    width: 210px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--gold); }
+  .action-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .action-btn:hover {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+  }
+
+  main {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-hover);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  }
+  .media-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background: #080507;
+    overflow: hidden;
+  }
+  .media-wrap video,
+  .media-wrap .still-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .media-wrap .still-cover {
+    z-index: 2;
+    transition: opacity 0.16s ease;
+    pointer-events: none;
+  }
+  .card.is-playing .still-cover {
+    opacity: 0;
+  }
+  .num-pill {
+    position: absolute;
+    z-index: 4;
+    top: 10px;
+    left: 10px;
+    background: rgba(12, 9, 11, 0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(230, 198, 151, 0.35);
+    color: var(--gold);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .count-pill {
+    position: absolute;
+    z-index: 4;
+    top: 10px;
+    right: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .tier-t1 { background: rgba(34, 72, 58, 0.88); color: #b7f0d6; }
+  .tier-t2 { background: rgba(38, 60, 92, 0.88); color: #bfd9ff; }
+  .tier-t3 { background: rgba(96, 62, 28, 0.88); color: #ffe0b5; }
+  .tier-t4 { background: rgba(96, 30, 50, 0.88); color: #ffc2d4; }
+
+  .live-badge {
+    position: absolute;
+    z-index: 4;
+    bottom: 10px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(12, 9, 11, 0.66);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.25);
+  }
+  .card.is-playing .live-badge {
+    background: rgba(230, 198, 151, 0.92);
+    color: #160d10;
+    border-color: var(--gold);
+  }
+  .card.is-playing .live-dot {
+    border-color: #160d10;
+    background: #160d10;
+    box-shadow: none;
+  }
+  .card-body {
+    padding: 14px 15px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .card-en {
+    font-size: 11.5px;
+    color: var(--gold);
+    opacity: 0.82;
+    font-style: italic;
+  }
+  .card-desc {
+    font-size: 12.3px;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .recipe-bar {
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .recipe-main {
+    font-size: 12.2px;
+    font-weight: 600;
+    color: var(--gold);
+    background: rgba(230, 198, 151, 0.08);
+    border: 1px solid rgba(230, 198, 151, 0.2);
+    padding: 5px 9px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .recipe-sub {
+    font-size: 11.2px;
+    color: #9e8f8a;
+    text-align: center;
+  }
+
+  /* Lightbox Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(6, 4, 5, 0.86);
+    backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border-hover);
+    border-radius: 18px;
+    max-width: 960px;
+    width: 100%;
+    max-height: 92vh;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) 1fr;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  }
+  @media (max-width: 780px) {
+    .modal { grid-template-columns: 1fr; overflow-y: auto; }
+  }
+  .modal-video-col {
+    background: #050304;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    gap: 10px;
+  }
+  .modal-video-col video {
+    width: 100%;
+    max-height: 70vh;
+    aspect-ratio: 3 / 4;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #000;
+  }
+  .speed-bar {
+    display: flex;
+    gap: 8px;
+  }
+  .speed-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .speed-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .modal-info-col {
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    overflow-y: auto;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .close-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .close-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .info-row {
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 10px 13px;
+  }
+  .info-label {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.6px;
+    margin-bottom: 3px;
+  }
+  .info-val { font-size: 13.5px; color: var(--text); }
+  .prompt-box {
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    color: #e8ddd5;
+    word-break: break-word;
+  }
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: #160d10;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: var(--gold); }
+  .toast {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--gold);
+    color: #160d10;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+body{background:#f8f6f1;color:#291f1e;--wine:#802336}
+header{background:#f8f6f1f5;border:0;position:static}
+.top,main{max-width:1520px;margin:auto;padding:0 4%}
+.top{display:flex;align-items:center;gap:14px;padding-top:26px;padding-bottom:21px}
+h1{font:600 26px "Microsoft YaHei";letter-spacing:1px}
+h1 em{font:italic bold 36px Georgia;color:var(--wine);letter-spacing:-2px;margin-right:6px}
+.spec{font-size:12px;color:#796d65;margin:7px auto 0 8px}
+button,input{font-family:inherit}
+.search-input,.action-btn{height:40px;border-radius:7px}
+.search-input{background:transparent;border-color:#d8d1ca;color:inherit;width:230px}
+.action-btn,.action-btn:hover{background:var(--wine);color:white;padding:0 19px}
+.action-btn:hover{background:#60192b}
+.filters,#tierTabs{display:flex;align-items:center;gap:22px}
+.filters{border-top:1px solid #ded6ce;justify-content:space-between;margin-bottom:19px;padding-top:4px}
+.tab-btn,.tab-btn.active{padding:13px 0 11px;font-size:14px;color:#6b605b;border-radius:0;border-bottom:2px solid transparent;white-space:nowrap;background:none}
+.tab-btn.active,.tab-btn:hover{color:var(--wine);border-color:currentColor}
+#countText{color:#766760;font-size:13px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px;padding-bottom:48px}
+.card,.card:hover{background:none;border:0;border-radius:0;box-shadow:none;transform:none}
+.media-wrap{border-radius:10px}
+.caption{display:flex;gap:10px;margin-top:12px;align-items:baseline;font-size:16px}
+.caption span{color:var(--wine);font:italic 17px Georgia}
+.needs{font-size:13px;color:#73665e;margin-top:4px}
+.card:hover strong{color:var(--wine)}
+.live-badge{left:10px;bottom:10px;color:white;background:#160e0baa;letter-spacing:1px;border:0}
+.is-playing .live-badge{opacity:0}
+.modal{color:var(--text);position:relative}
+.modal-info-col{min-width:0}
+.modal-actions{position:sticky;bottom:0;background:var(--surface);padding:10px 0;box-shadow:0 20px var(--surface)}
+.close-btn{position:absolute;right:14px;top:14px;z-index:5}
+.modal-head{padding-right:30px}
+.empty{grid-column:1/-1;text-align:center;padding:12vh 0}
+.empty button{cursor:pointer;color:var(--wine);border:0;background:none;text-decoration:underline}
+@media(max-width:1050px){
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.spec{display:none}h1{margin-right:auto}
+}
+@media(max-width:780px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:21px 12px}
+.top{flex-wrap:wrap;gap:10px;padding-top:14px;padding-bottom:12px}
+h1{font-size:20px}h1 em{font-size:28px}
+.search-input{order:3;width:100%}
+.action-btn{font-size:12px;padding:0 12px;height:36px}
+.filters{gap:8px;margin-bottom:12px;flex-wrap:wrap}
+#tierTabs{gap:0;justify-content:space-between;width:100%;flex-wrap:wrap}
+.tab-btn,.tab-btn.active{font-size:12px;padding:9px 2px}
+#countText{display:none}
+.caption{font-size:14px;gap:5px;margin-top:8px}
+.caption span{font-size:14px}
+.needs{font-size:12px}
+.modal-backdrop{padding:9px}
+.modal{display:block;max-height:94dvh}
+.modal-info-col{padding:16px;overflow:visible}
+.modal-video-col video{max-height:48dvh}
+.close-btn{position:fixed;right:18px;top:calc(3dvh + 9px)}
+.modal-head{padding:0}
+.modal-actions{gap:6px}
+.modal-actions button{padding:10px;flex:1}
+}
+.modal-info-col{padding-bottom:0}
+@media(max-width:780px){.modal-info-col{padding-bottom:14px}.needs{word-break:keep-all;overflow-wrap:anywhere}}
+#downloadVideo{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600}
+#downloadVideo:hover{background:#f8dcad}
+@media(max-width:780px){#downloadVideo{flex:1.25;padding:10px 3px}.modal-actions button{padding:10px 3px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<h1><em>LIVE</em> 实况动效库</h1>
+<span class="spec">点击看动效　 /　 选好后回复编号</span>
+<input class="search-input" id="searchInput" type="search" aria-label="搜索动效" placeholder="搜索编号、名称或素材">
+<button class="action-btn" id="toggleAllBtn">▶　循环预览</button>
+</div></header>
+<main>
+<div class="filters"><div id="tierTabs">
+<button class="tab-btn active" data-tier="all">全部</button>
+<button class="tab-btn" data-tier="solo">单图直出</button>
+<button class="tab-btn" data-tier="t1">1 张子图</button>
+<button class="tab-btn" data-tier="t2">2–3 张</button>
+<button class="tab-btn" data-tier="t3">4–5 张</button>
+<button class="tab-btn" data-tier="t4">6 张 / 件以上</button>
+</div><span id="countText" aria-live="polite"></span></div>
+<div class="grid" id="grid"></div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-video-col">
+      <video id="modalVideo" controls loop muted playsinline autoplay></video>
+      <div class="speed-bar">
+        <button class="speed-btn" data-rate="0.5">0.5× 慢放</button>
+        <button class="speed-btn active" data-rate="1">1× 原速</button>
+        <button class="speed-btn" data-rate="1.25">1.25×</button>
+      </div>
+    </div>
+    <div class="modal-info-col">
+      <div class="modal-head">
+        <div>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+            <span id="mBadge" class="count-pill" style="position:static;"></span>
+            <span id="mNum" style="color:var(--gold);font-size:13px;font-weight:600;"></span>
+          </div>
+          <h2 id="mTitle" style="font-size:21px;font-weight:600;"></h2>
+          <div id="mEn" class="card-en" style="font-size:13px;margin-top:2px;"></div>
+        </div>
+        <button class="close-btn" id="closeModal" title="关闭">×</button>
+      </div>
+      <p id="mDesc" style="font-size:14px;color:#dfd4ce;"></p>
+      <div class="info-row">
+        <div class="info-label">所需素材配比（子图 · 背景图 · 贴纸）</div>
+        <div class="info-val" id="mRecipe" style="color:var(--gold);font-weight:600;"></div>
+        <div id="mNote" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">最适配高定拼贴版式</div>
+        <div class="info-val" id="mLayouts"></div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">推荐落地方式</div>
+        <div class="info-val" id="mImpl"></div>
+      </div>
+      <div class="info-row">
+        <div class="info-label">核心动效描述 / AI 提示词</div>
+        <div class="info-val prompt-box" id="mPrompt"></div>
+      </div>
+      <div class="modal-actions">
+        <a class="btn-primary" id="downloadVideo" download>下载视频给 AI 参考</a>
+        <button class="btn-secondary" id="copyPromptBtn">复制英文动效词</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const ITEMS = [{"num": 5, "circle": "⑤", "id": "05_eye_slit_blink", "tier": "t1", "sub": 1, "bg": 0, "sticker": 0, "tierLabel": "1张子图", "recipe": "1张子图 · 0张背景图 · 0张贴纸", "note": "整张主图直出，极省素材", "name": "睁眼/眨眼椭圆羽化蒙版", "en": "Eye-Slit Blink", "layouts": "极适配眼霜 / 眼膜 / 氛围封面", "impl": "Python 代码 / 剪映", "desc": "暗夜黑屏开场 → 横向羽化椭圆光缝像“缓缓睁开 → 轻眨一下 → 彻底全开”，焦点从柔焦拉至 100% 锐利。", "prompt": "soft feathered horizontal eye-slit mask blinks open smoothly"}, {"num": 10, "circle": "⑩", "id": "10_clear_to_streak", "tier": "t1", "sub": 1, "bg": 0, "sticker": 0, "tierLabel": "1张子图", "recipe": "1张子图 · 0张背景图 · 0张贴纸", "note": "下半幅由同张原图衍生拖影", "name": "上下同镜静动融变", "en": "Clear-to-Streak Morph", "layouts": "适配版式 26（上下同镜二分）", "impl": "Python 代码 / 剪映", "desc": "上半幅 100% 清晰静止，下半幅同机位背景在 1.7s 内丝滑融变为印象主义横向光色拖影，瓶身保持锐利并淡入斜体标题。", "prompt": "top half stays crisp static while bottom half smoothly dissolves into impressionist color-streak motion blur"}, {"num": 1, "circle": "①", "id": "01_page_curl", "tier": "t1", "sub": 1, "bg": 1, "sticker": 0, "tierLabel": "1张子图", "recipe": "1张子图 · 1张背景图 · 0张贴纸", "note": "拍立得海报仪式感展开", "name": "卷纸展开", "en": "Page-Curl Unroll", "layouts": "适配版式 4、6、14", "impl": "Python 代码 / 剪映", "desc": "拍立得带柔和纸卷阴影与高光柱体，自下而上舒缓平滑展开定格，仪式感极强。", "prompt": "smoothly unrolls upward with subtle paper-curl shadow, completely static photograph inside card"}, {"num": 2, "circle": "②", "id": "02_shape_mask", "tier": "t1", "sub": 1, "bg": 1, "sticker": 0, "tierLabel": "1张子图", "recipe": "1张子图 · 1张背景图 · 0张贴纸", "note": "星芒/雪花遮罩绽放", "name": "异形遮罩绽放", "en": "Shape Mask Reveal", "layouts": "适配版式 1、5", "impl": "Python 代码 / 剪映", "desc": "八角星芒 / 雪花异形遮罩带微金光晕由小到大旋转绽放，把主图卡片优雅“印”出来。", "prompt": "reveals via an expanding snowflake/star mask with subtle gold rim glow"}, {"num": 8, "circle": "⑧", "id": "08_bg_slow_push", "tier": "t1", "sub": 1, "bg": 1, "sticker": 0, "tierLabel": "1张子图", "recipe": "1张子图 · 1张背景图 · 0张贴纸", "note": "前景静止 + 背景缓慢推进", "name": "背景极微慢推电影视差", "en": "Subtle BG Slow Push-in", "layouts": "适配版式 5、6、7、17、18、21", "impl": "Python 代码（浮点亚像素仿射）", "desc": "底层大场景做 3.6% 极缓慢亚像素无微震推进，前景白框主图与文字稳稳悬浮纹丝不动，电影空间感拉满。", "prompt": "ultra-subtle slow push-in on blurred background while cards stay still"}, {"num": 9, "circle": "⑨", "id": "09_puzzle_3x3", "tier": "t1", "sub": 1, "bg": 2, "sticker": 0, "tierLabel": "1张子图", "recipe": "1张子图 · 2张背景图 · 0张贴纸", "note": "1张主图切9块 + 上下二分柔焦底", "name": "单图切九宫格拼图合拢", "en": "3×3 Puzzle Assemble", "layouts": "适配版式 11、16", "impl": "Python 代码 / 剪映拼图模板", "desc": "将同一张居中高清主图切为 3×3 九块，在上下二分虚实底图上错落闪现、由虚转清并严丝合缝拼回完整大图。", "prompt": "single center photo splits into 3x3 puzzle tiles that pop in and snap seamlessly together"}, {"num": 4, "circle": "④", "id": "04_blur_to_sharp", "tier": "t2", "sub": 2, "bg": 1, "sticker": 0, "tierLabel": "2~3张子图", "recipe": "2张子图 · 1张背景图 · 0张贴纸", "note": "单卡或双卡错角皆可", "name": "失焦渐清对焦", "en": "Blur-to-Sharp Pull", "layouts": "适配版式 5、8、16、18", "impl": "Python 代码 / 剪映", "desc": "卡片从电影镜头柔和虚化中缓缓清晰对焦浮现并轻缩落位，自带单反呼吸对焦质感。", "prompt": "fades and sharpens into crisp focus from a soft blur"}, {"num": 6, "circle": "⑥", "id": "06_diagonal_shutter", "tier": "t2", "sub": 3, "bg": 0, "sticker": 0, "tierLabel": "2~3张子图", "recipe": "3张子图 · 0张背景图 · 0张贴纸", "note": "上下二分2图 + 居中跨界方图1张", "name": "斜向暗幕快门扫过", "en": "Diagonal Shutter Wipe", "layouts": "适配版式 11、16", "impl": "Python 代码 / 剪映", "desc": "多道利落的斜向暗绒快门光栅依次扫过画面打开，露出上下二分实拍与居中跨界主卡。", "prompt": "crisp converging diagonal dark shutter wipe sweeps across"}, {"num": 3, "circle": "③", "id": "03_center_split", "tier": "t2", "sub": 3, "bg": 1, "sticker": 0, "tierLabel": "2~3张子图", "recipe": "3张子图 · 1张背景图 · 0张贴纸", "note": "1~3张卡皆可，三联错拍最利落", "name": "中轴拉幕展开", "en": "Center Split Expand", "layouts": "适配版式 5、9、15、17", "impl": "Python 代码 / 剪映", "desc": "卡片从正中极细竖线向左右平滑拉幕展开，伴随香槟金细线微光，干脆利落高级感十足。", "prompt": "expands horizontally outward from a thin vertical center strip"}, {"num": 15, "circle": "⑮", "id": "15_uniform_wipe", "tier": "t2", "sub": 3, "bg": 1, "sticker": 0, "tierLabel": "2~3张子图", "recipe": "3张子图 · 1张背景图 · 0张贴纸", "note": "中完整 × 左右半裁画廊滑窗", "name": "多格统一从左至右擦除展开", "en": "Uniform L→R Wipe", "layouts": "适配版式 9、15、18（画廊三联滑窗）", "impl": "Python 代码 / 剪映线性擦除", "desc": "重度虚化大底上中段三联画廊滑窗（中完整×左右半裁溢出），像拉开丝绸卷帘一样统一从左往右柔边依次擦出。", "prompt": "static strips or gallery triptych wipe cleanly from left to right sequentially"}, {"num": 7, "circle": "⑦", "id": "07_prop_drop_pop", "tier": "t2", "sub": 2, "bg": 1, "sticker": 2, "tierLabel": "2~3张子图", "recipe": "2张子图 · 1张背景图 · 2张贴纸", "note": "白底孤立3D单品/铃铛压顶", "name": "实物贴纸垂落/横移/微弹", "en": "Prop Drop & Pop", "layouts": "适配版式 3、4、6、8、14", "impl": "Python 代码 / 剪映", "desc": "丝绒铃铛沿金线自顶垂落轻摆，3D 孤立主角单品从画框角落轻弹滑入压在相片堆顶层并投出真实软影。", "prompt": "decorative prop drops gently or glides along edge with subtle pop-in"}, {"num": 13, "circle": "⑬", "id": "13_pocket_tuck_in", "tier": "t2", "sub": 3, "bg": 1, "sticker": 1, "tierLabel": "2~3张子图", "recipe": "3张子图 · 1张背景图 · 1张贴纸", "note": "另含双层敞口信封遮挡层", "name": "信封/袋口自上而下插卡", "en": "Pocket Tuck-in", "layouts": "适配版式 7（敞口信封口袋）", "impl": "Python 代码 / 剪映前后分层", "desc": "3 张带角度拍立得卡片依次自上而下滑落，真实“插”进信封前袋口形成逼真前后叠层遮挡，最后落上丝绒挂件。", "prompt": "cards slide smoothly downward into the open envelope pocket with layered depth"}, {"num": 17, "circle": "⑰", "id": "17_faux_ig_cross", "tier": "t2", "sub": 2, "bg": 1, "sticker": 2, "tierLabel": "2~3张子图", "recipe": "2张子图 · 1张背景图 · 2张小贴纸", "note": "整卡完整仿INS外框 + 角落精致小贴纸不挡主体", "name": "仿 INS 跨框轻量弹出", "en": "Faux-IG Pop & Cross-Border", "layouts": "适配版式 13（仿 INS 跨界二分）", "impl": "Python 代码 / 剪映（0 抽卡极稳）", "desc": "完整纯白仿 INS 帖子外框弹入 → 上下 2 张大片左右滑入落位 → 精致小巧的节日贴纸跨界点缀外框角落，绝不遮挡产品主体。", "prompt": "split photos lock in, white IG UI bar pops in, crossing ribbon/product wipes downward"}, {"num": 22, "circle": "㉒", "id": "22_diecut_hand", "tier": "t2", "sub": 3, "bg": 1, "sticker": 1, "tierLabel": "2~3张子图", "recipe": "3张子图 · 1张背景图 · 1张贴纸", "note": "左1右2三联 + 白边真人手持贴纸", "name": "粗白描边真人手持贴纸破框伸入", "en": "Die-Cut Hand Sticker Slide-in", "layouts": "适配版式 29（左 1 右 2 不对称三联）", "impl": "Python 代码 / 剪映", "desc": "左 1 右 2 杂志不对称三联落位后，一只带粗白手剪描边的真人手持产品抠图从右下角破框丝滑伸入压边，配左下极简涂鸦星芒。", "prompt": "white die-cut hand holding product sticker slides diagonally in from bottom-right edge over the collage"}, {"num": 14, "circle": "⑭", "id": "14_alternating_slide", "tier": "t3", "sub": 4, "bg": 0, "sticker": 0, "tierLabel": "4~5张子图", "recipe": "4张子图 · 0张背景图 · 0张贴纸", "note": "4条0白边电影横条明暗交替", "name": "多条左右交替滑入", "en": "Alternating Slide-in", "layouts": "适配版式 9、15（电影横条切片）", "impl": "Python 代码 / 剪映", "desc": "4 条 0 白边电影横条切片按「暗空镜 → 亮手持 → 暗挂件 → 亮特写」左→右→左→右缓出丝滑滑入刹停对齐。", "prompt": "static horizontal strips glide in sequentially from alternating left and right edges"}, {"num": 11, "circle": "⑪", "id": "11_3d_flip", "tier": "t3", "sub": 4, "bg": 1, "sticker": 0, "tierLabel": "4~5张子图", "recipe": "4张子图 · 1张背景图 · 0张贴纸", "note": "1~4张卡皆可，主卡+底部三联", "name": "3D 透视翻转落位", "en": "3D Perspective Flip", "layouts": "适配版式 5、19、底部三联", "impl": "Python 代码 / 剪映 3D 翻转", "desc": "卡片自带真实透视梯形畸变从侧面立体翻平定格，适合多卡同屏时错配入场破除呆板。", "prompt": "card flips smoothly in 3D perspective into flat crisp settle"}, {"num": 23, "circle": "㉓", "id": "23_s_curve_ribbon", "tier": "t3", "sub": 4, "bg": 1, "sticker": 0, "tierLabel": "4~5张子图", "recipe": "4张子图 · 1张背景图 · 0张贴纸", "note": "居中圣诞树底 + 绕树螺旋文字丝带 + 4张无边图", "name": "S 型路径文字丝带绕树流动 + Z 字无边图", "en": "Tree-Spiral Ribbon & Z-Pop", "layouts": "适配版式 27（圣诞树绕树文字丝带 + Z 字图）", "impl": "Python 切线路径文字 / 剪映路径文字", "desc": "完整居中圣诞树大底上，多圈酒红镶金文字丝带顺着树形轮廓盘旋流动，4 张无白边实拍沿两侧 Z 字错落轻弹呼应。", "prompt": "4 borderless photos pop in along Z-order while a curved S-path ribbon of repeating text flows smoothly between them"}, {"num": 21, "circle": "㉑", "id": "21_parallax_gallery", "tier": "t3", "sub": 5, "bg": 1, "sticker": 0, "tierLabel": "4~5张子图", "recipe": "5张子图 · 1张背景图 · 0张贴纸", "note": "4~5张无边卡轮流占领C位", "name": "2.5D 景深画廊巡游", "en": "2.5D Parallax Gallery Glide", "layouts": "适配版式 25（2.5D 景深画廊展板）", "impl": "Python 纯 2D 亚像素缩放（100% 稳 60fps）", "desc": "静景大底与底部英文诗全程静止；5 张无白边产品卡按 Z 轴前后遮挡悬浮排布，随镜头丝滑摇移由远及近放大，每张轮流占领 C 位。", "prompt": "static scenic background while layered borderless cards glide horizontally and zoom forward in 2.5D parallax"}, {"num": 12, "circle": "⑫", "id": "12_clock_carousel", "tier": "t4", "sub": 6, "bg": 1, "sticker": 0, "tierLabel": "6件及以上", "recipe": "6张子图 · 1张背景图 · 0张贴纸", "note": "表盘1张 + 3D环形画廊5张", "name": "时钟表盘 / 3D 环形画廊鼠标点击", "en": "Clock Dial & 3D Carousel Click", "layouts": "适配大微距底 + 底部三联趣味页", "impl": "Python 代码 / 优先剪映组合模板", "desc": "上方 12 格表盘指针旋转切出实拍画面；下方微型卡片呈 3D 圆柱环绕旋转，白色小鼠标精准点击 C 位卡片涟漪放大定格。", "prompt": "clock dial hand sweeps to reveal photo above a 3D rotating mini-card carousel clicked by a white cursor"}, {"num": 18, "circle": "⑱", "id": "18_frame_locked_fill", "tier": "t4", "sub": 0, "bg": 1, "sticker": 6, "tierLabel": "6件及以上", "recipe": "0张子图 · 1张倒包空框底 · 6件孤立单品/贴纸", "note": "适合一套产品较多的多单品开包展示", "name": "倒置包链框内多单品逐个倒出闪现", "en": "Inverted Bag Spill Fill", "layouts": "零视频模型平替“开包爆洒”多单品套装页", "impl": "Python 代码 / 剪映", "desc": "纯白俯拍倒置敞口黑包与金色 U 型链条空框纹丝不动，6 件孤立抠出的美妆与配饰单品按明快节拍逐个从包口“倒出”填满金链框。", "prompt": "overhead flat-lay bag and gold chain stay static while items pop in crisply one by one"}, {"num": 16, "circle": "⑯", "id": "16_grid_stop_motion", "tier": "t4", "sub": 8, "bg": 0, "sticker": 0, "tierLabel": "6件及以上", "recipe": "8张子图 · 0张背景图 · 0张贴纸", "note": "外圈8张子图 + 中心纯白品牌锚定格", "name": "阶梯/多宫格逐格硬切闪现", "en": "Stop-Motion Pop-in", "layouts": "适配版式 1、2、10（3×3 九宫格）、17、20、22", "impl": "Python 代码 / 剪映定格节拍", "desc": "正中第 5 格锚定纯白底极简品牌名，外圈 8 格按对称四拍（2→2→2→2）0 过渡干脆利落“咔咔”闪现铺满。", "prompt": "static grid tiles pop in crisply one by one in rhythmic stop-motion sequence"}, {"num": 19, "circle": "⑲", "id": "19_fast_top_drop", "tier": "t4", "sub": 8, "bg": 1, "sticker": 0, "tierLabel": "6件及以上", "recipe": "8张子图 · 1张背景图 · 0张贴纸", "note": "7张奔放凌乱斜卡 + 1张正立压轴卡", "name": "顶部高速错角叠落成堆", "en": "Fast Top-Drop Stack", "layouts": "适配版式 23（中心错角叠堆压轴卡）", "impl": "Python 代码 / 剪映", "desc": "5 张不同倾斜角度的白边卡从画面顶部高速依次掉入中心堆叠，最后 1 张正立无倾斜的大号主卡“啪”地稳稳盖顶定格。", "prompt": "5-6 tilted white-bordered cards drop rapidly from top into a center stack, capped by an upright hero card"}, {"num": 20, "circle": "⑳", "id": "20_torn_edge_pop", "tier": "t4", "sub": 10, "bg": 0, "sticker": 0, "tierLabel": "6件及以上", "recipe": "10张子图 · 0张背景图 · 0张贴纸", "note": "纯黑极简底，9~10张快速凌乱连弹 + 末尾快敲字", "name": "手撕毛边高频错乱连弹 + 末尾打字机字", "en": "Torn-Edge Rapid Stack & Type", "layouts": "适配版式 24（手撕毛边相纸叠层）", "impl": "Python 代码 / 剪映定格 + 打字机", "desc": "10 张不规则手撕毛边相纸在纯黑底中央以奔放角度与位移快速连弹叠满，最后在无黑底的纯白等宽字体配方块光标（█）中干脆敲出品牌名。", "prompt": "deckled torn-paper photos pop in sequentially at center with slight X/Y offsets, paired with typewriter cursor text"}];
+
+let currentTier = "all";
+let searchTerm = "";
+let allPlaying = false;
+let activeItem = null;
+
+const grid = document.getElementById("grid");
+const countText = document.getElementById("countText");
+const toggleAllBtn = document.getElementById("toggleAllBtn");
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalVideo = document.getElementById("modalVideo");
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function copyText(text, label) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast(label));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(label);
+  }
+}
+
+const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+  if(!target.isConnected)return;
+  target.visible=isIntersecting;
+  target.sync();
+}));
+function renderGrid() {
+  const q = searchTerm.trim().toLowerCase();
+  const filtered = ITEMS.filter(it => {
+    if (currentTier === 'solo' ? ![5,10].includes(it.num) : currentTier !== "all" && it.tier !== currentTier) return false;
+    if (!q) return true;
+    const hay = `${it.num} ${it.circle} ${it.name} ${it.en} ${it.recipe} ${it.note} ${it.layouts} ${it.desc}`.toLowerCase();
+    if (/^#?\d+$/.test(q)) return it.num == Number(q.replace('#',''));
+    if (q==='贴纸' || q==='背景') return it.recipe.split(' · ').some(x=> !x.startsWith('0') && x.includes(q));
+    return hay.includes(q);
+  });
+
+  countText.textContent = filtered.length+' 款动效';
+  observer.disconnect();
+  grid.querySelectorAll('video').forEach(v=>v.pause());
+  grid.replaceChildren();
+  if(!filtered.length){
+    grid.innerHTML='<div class="empty">没有匹配的动效　<button>清空筛选</button></div>';
+    grid.querySelector('button').onclick=()=>{document.querySelector('#searchInput').value=searchTerm='';document.querySelector('[data-tier=all]').click()};
+  }
+  filtered.forEach(it => {
+    const card = document.createElement("article");
+    card.className = "card";
+    const numStr = String(it.num).padStart(2, "0");
+
+    card.innerHTML = `
+      <div class="media-wrap">
+        <video src="${it.id}.mp4?v=4" muted loop playsinline preload="none"></video>
+        <img class="still-cover" src="${it.id}.jpg?v=4" alt="${it.name}" loading="lazy" />
+        <span class="live-badge">◎ LIVE</span>
+      </div>
+      <div class="caption"><span>#${numStr}</span><strong>${({5:"眨眼渐开",10:"上下静动融变",23:"丝带绕树",12:"环形画廊",18:"倒包闪现",20:"撕纸连弹",22:"手持贴纸破框"})[it.num]||it.name}</strong></div>
+      <div class="needs">${it.recipe.split(' · ').filter(x=>!x.startsWith('0')).join('　+　')}</div>
+    `;
+    const video=card.querySelector('video');
+    card.tabIndex=0;
+    card.setAttribute('role','button');
+    card.setAttribute('aria-label',it.name+'，'+it.recipe);
+    card.sync=()=>{
+      const play=card.visible && (allPlaying||card.over) && !activeItem && !document.hidden;
+      if(play && video.paused){
+        video.currentTime=0;
+        video.play().then(()=>{if(!video.paused)card.classList.add('is-playing')}).catch(()=>{});
+      }else if(!play){
+        video.pause();
+        card.classList.remove('is-playing');
+      }
+    };
+    card.onpointerenter=e=>{if(e.pointerType==='mouse'){card.over=true;card.sync()}};
+    card.onpointerleave=()=>{card.over=false;card.sync()};
+    card.onclick=()=>{lastCard=card;openModal(it)};
+    card.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();card.click()}};
+    observer.observe(card);
+    grid.appendChild(card);
+  });
+}
+
+let lastCard;
+function refresh(){grid.querySelectorAll('.card').forEach(c=>c.sync())}
+document.addEventListener('visibilitychange',refresh);
+function openModal(it) {
+  activeItem = it;
+  refresh();
+  document.body.style.overflow='hidden';
+  document.querySelectorAll('main,header').forEach(el=>el.inert=true);
+  const numStr = String(it.num).padStart(2, "0");
+  modalVideo.src = `${it.id}.mp4?v=4`;
+  const link = document.getElementById("downloadVideo");
+  link.href = location.protocol==='file:' && window.localMP4 ? window.localMP4(it.id) : modalVideo.src;
+  link.download = 'LIVE-' + numStr + '-' + it.name.replace(/[\\/:*?"<>|]/g,'-') + '.mp4';
+  modalVideo.poster = `${it.id}.jpg?v=4`;
+  modalVideo.playbackRate = 1.0;
+  document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b.dataset.rate === "1"));
+
+  const badge = document.getElementById("mBadge");
+  badge.textContent = it.tierLabel;
+  badge.className = "count-pill tier-" + it.tier;
+  document.getElementById("mNum").textContent = `${it.circle} 编号 #${numStr}`;
+  document.getElementById("mTitle").textContent = it.name;
+  document.getElementById("mEn").textContent = it.en;
+  document.getElementById("mDesc").textContent = it.desc;
+  document.getElementById("mRecipe").textContent = it.recipe;
+  document.getElementById("mNote").textContent = it.note;
+  document.getElementById("mLayouts").textContent = it.layouts;
+  document.getElementById("mImpl").textContent = it.impl;
+  document.getElementById("mPrompt").textContent = it.prompt;
+
+  modalBackdrop.classList.add("open");
+  document.querySelectorAll('.modal,.modal-info-col').forEach(el=>el.scrollTop=0);
+  document.querySelector('#closeModal').focus({preventScroll:true});
+  modalVideo.play().catch(() => {});
+}
+
+function closeModal() {
+  if(!activeItem)return;
+  activeItem=null;
+  document.body.style.overflow='';
+  document.querySelectorAll('main,header').forEach(el=>el.inert=false);
+  lastCard.focus({preventScroll:true});
+  refresh();
+  modalBackdrop.classList.remove("open");
+  modalVideo.pause();
+  modalVideo.removeAttribute("src");
+  modalVideo.load();
+}
+
+document.getElementById("closeModal").addEventListener("click", closeModal);
+modalBackdrop.addEventListener("click", e => { if (e.target === modalBackdrop) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+document.querySelectorAll(".speed-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    modalVideo.playbackRate = parseFloat(btn.dataset.rate);
+    document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  });
+});
+
+document.getElementById("copyPromptBtn").addEventListener("click", () => {
+  if (!activeItem) return;
+  copyText(activeItem.prompt, "已复制英文动效核心词！");
+});
+
+document.getElementById("tierTabs").addEventListener("click", e => {
+  const btn = e.target.closest(".tab-btn");
+  if (!btn) return;
+  currentTier = btn.dataset.tier;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+  renderGrid();
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchTerm = e.target.value;
+  renderGrid();
+});
+
+toggleAllBtn.addEventListener("click", () => {
+  allPlaying = !allPlaying;
+  toggleAllBtn.textContent = allPlaying ? "Ⅱ　停止循环" : "▶　循环预览";
+  refresh();
+});
+
+renderGrid();
+</script>
+</body>
+</html>
