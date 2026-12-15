@@ -602,6 +602,9 @@ dialog h2{font-size:16px;padding-right:8px}.dialogHead{margin-bottom:10px}.dnav{
 #recent svg{width:16px;height:16px}
 @media(max-width:1000px){.filters{flex-wrap:wrap}#tierTabs{gap:14px}#countText{display:none}}
 @media(max-width:800px){.filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}#tierTabs{flex-wrap:wrap;gap:0 13px}#recent{padding:7px 8px;font-size:12px;gap:4px}}
+.photos .preview{position:relative;border-radius:8px;background:#eeeae4;display:flex;align-items:center;justify-content:center}
+.preview span,.preview button{position:absolute;color:#742436;font-size:14px}
+.preview button{top:calc(50% + 20px);border:1px solid #bda09f;border-radius:8px;padding:7px 14px;background:white;cursor:pointer}
 </style></head><body><header><div class="top"><div class="word"><svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="4.3" ry="10.6" transform="rotate(0 12 12)" stroke-width=".85"/><ellipse cx="12" cy="12" rx="4.3" ry="10.6" transform="rotate(45 12 12)" stroke-width=".85"/><ellipse cx="12" cy="12" rx="4.3" ry="10.6" transform="rotate(90 12 12)" stroke-width=".85"/><ellipse cx="12" cy="12" rx="4.3" ry="10.6" transform="rotate(135 12 12)" stroke-width=".85"/></svg><div><strong>Visual Index</strong><small>视觉参考库</small></div></div>
 <nav aria-label="素材库切换"><a href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path fill="currentColor" d="m10 9 5 3-5 3z"/></svg>动图库 <span>29</span></a><a href="styles.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-4 3 2 4-5 6 6"/></svg>风格库 <span>22</span></a></nav>
 <div class="kit"><span id="advice">下载skill不建议覆盖，给Agent对比自己的库优化</span><a aria-describedby="advice" class="skill" title="艺术产品拍摄与 LIVE 动效完整 Skill（ZIP）" href="xhs-art-product-shoot.zip" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 Skill</a></div></div></header>
@@ -633,10 +636,26 @@ function render(){
  grid.querySelectorAll('img:first-child').forEach(el=>lazy.observe(el));
  if(matchMedia('(any-hover:hover)').matches)grid.querySelectorAll('.alternate').forEach(el=>lazy.observe(el));
 }
+function loadPreview(box){
+ const img=box.querySelector('img'),status=box.querySelector('span'),retry=box.querySelector('button');
+ let timer;
+ function start(again){
+  clearTimeout(timer);
+  img.style.visibility='hidden';
+  status.hidden=false;status.textContent='加载中…';retry.hidden=true;
+  img.onload=()=>{clearTimeout(timer);img.style.visibility='visible';status.hidden=retry.hidden=true};
+  img.onerror=()=>{clearTimeout(timer);status.textContent='预览加载失败';retry.hidden=false};
+  timer=setTimeout(()=>{status.textContent='加载较慢，仍在尝试';retry.hidden=false},6000);
+  img.src=img.dataset.file+(again?'?retry='+Date.now():'');
+ }
+ retry.onclick=()=>start(true);
+ start(false);
+}
 function show(i){
  pos=(i+list.length)%list.length;const v=list[pos];
  $('dialog h2').innerHTML='<i>'+id(v)+'</i>'+v.name;
- photos.innerHTML=[kind,kind==='still'?'person':'still'].filter(t=>v[t]).map(t=>{const label=t==='still'?'产品静物':'人物互动';return `<figure><img src="${v[t]}.jpg" alt="${v.name} · ${label}"><figcaption class="photoLabel">${label}<a class="save" download="${id(v)}-${v.name}-${label}.jpg" href="${v[t]}.jpg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 下载高清图</a></figcaption></figure>`}).join('');
+ photos.innerHTML=[kind,kind==='still'?'person':'still'].filter(t=>v[t]).map(t=>{const label=t==='still'?'产品静物':'人物互动';return `<figure><div class="preview"><img fetchpriority="high" data-file="${v[t]}.webp" alt="${v.name} · ${label}"><span role="status">加载中…</span><button hidden type="button">重新加载</button></div><figcaption class="photoLabel">${label}<a class="save" download="${id(v)}-${v.name}-${label}.jpg" href="${v[t]}.jpg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 下载高清图</a></figcaption></figure>`}).join('');
+ photos.querySelectorAll('.preview').forEach(loadPreview);
  $('#position').textContent=(v.person&&innerWidth<=800?'左右滑动对照 · ':'')+(pos+1)+' / '+list.length;
  if(!viewer.open)viewer.showModal();photos.scrollLeft=0;document.body.style.overflow='hidden';
 }
