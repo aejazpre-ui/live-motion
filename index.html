@@ -611,9 +611,11 @@ function copyText(text, label) {
 }
 
 const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
-  if(!target.isConnected)return;
-  target.visible=isIntersecting;
-  target.sync();
+  const card=target.closest('.card');
+  if(!card?.isConnected)return;
+  card.visible=isIntersecting;
+  if(isIntersecting)card.loadCover();
+  card.sync();
 }));
 function renderGrid() {
   const q = searchTerm.trim().toLowerCase();
@@ -628,7 +630,7 @@ function renderGrid() {
 
   countText.textContent = filtered.length+' 款动效';
   observer.disconnect();
-  grid.querySelectorAll('video').forEach(v=>v.pause());
+  grid.querySelectorAll('.card').forEach(c=>c.stop());
   grid.replaceChildren();
   if(!filtered.length){
     grid.innerHTML='<div class="empty">没有匹配的动效　<button>清空筛选</button></div>';
@@ -641,8 +643,8 @@ function renderGrid() {
 
     card.innerHTML = `
       <div class="media-wrap">
-        <video src="${it.id}.mp4?v=4" muted loop playsinline preload="none"></video>
-        <img class="still-cover" src="${it.id}.jpg?v=4" alt="${it.name}" loading="lazy" />
+        <video muted loop playsinline preload="none"></video>
+        <img class="still-cover" width="480" height="640" decoding="async" alt="${it.name}" />
         <span class="live-badge">◎ LIVE</span>
       </div>
       <div class="caption"><span>#${numStr}</span><strong>${({5:"眨眼渐开",10:"上下静动融变",23:"丝带绕树",12:"环形画廊",18:"倒包闪现",20:"撕纸连弹",22:"手持贴纸破框"})[it.num]||it.name}</strong></div>
@@ -652,21 +654,44 @@ function renderGrid() {
     card.tabIndex=0;
     card.setAttribute('role','button');
     card.setAttribute('aria-label',it.name+'，'+it.recipe);
-    card.sync=()=>{
-      const play=card.visible && (allPlaying||card.over) && !activeItem && !document.hidden;
-      if(play && video.paused){
-        video.currentTime=0;
-        video.play().then(()=>{if(!video.paused)card.classList.add('is-playing')}).catch(()=>{});
-      }else if(!play){
-        video.pause();
-        card.classList.remove('is-playing');
+    const cover=card.querySelector('.still-cover');
+    const media=card.querySelector('.media-wrap');
+    card.loadCover=()=>{
+      if(cover.hasAttribute('src'))return;
+      cover.onerror=()=>{cover.onerror=null;cover.src=it.id+'.jpg?v=4'};
+      cover.src=it.id+'.webp';
+    };
+    let timer;
+    const wanted=()=>card.isConnected && card.visible && (allPlaying||card.over) && !activeItem && !document.hidden;
+    card.stop=()=>{
+      clearTimeout(timer);
+      video.pause();
+      card.classList.remove('is-playing');
+      if(video.hasAttribute('src') && video.readyState<2){
+        video.removeAttribute('src');
+        video.load();
       }
+    };
+    video.onplaying=()=>{if(wanted())card.classList.add('is-playing')};
+    video.onerror=()=>card.classList.remove('is-playing');
+    card.sync=()=>{
+      if(!wanted()){card.stop();return}
+      if(!video.paused)return;
+      clearTimeout(timer);
+      // Ignore pointer flyovers and stagger loop requests within the viewport.
+      const delay=card.over ? 75 : 140+70*[...grid.children].filter(c=>c.visible).indexOf(card);
+      timer=setTimeout(()=>{
+        if(!wanted())return;
+        if(!video.hasAttribute('src'))video.src=it.id+'.preview.mp4';
+        else video.currentTime=0;
+        video.play().catch(()=>{if(video.paused)card.classList.remove('is-playing')});
+      },delay);
     };
     card.onpointerenter=e=>{if(e.pointerType==='mouse'){card.over=true;card.sync()}};
     card.onpointerleave=()=>{card.over=false;card.sync()};
     card.onclick=()=>{lastCard=card;openModal(it)};
     card.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();card.click()}};
-    observer.observe(card);
+    observer.observe(media);
     grid.appendChild(card);
   });
 }
@@ -684,7 +709,7 @@ function openModal(it) {
   const link = document.getElementById("downloadVideo");
   link.href = location.protocol==='file:' && window.localMP4 ? window.localMP4(it.id) : modalVideo.src;
   link.download = 'LIVE-' + numStr + '-' + it.name.replace(/[\\/:*?"<>|]/g,'-') + '.mp4';
-  modalVideo.poster = `${it.id}.jpg?v=4`;
+  modalVideo.poster = lastCard.querySelector('img').src || it.id+'.webp';
   modalVideo.playbackRate = 1.0;
   document.querySelectorAll(".speed-btn").forEach(b => b.classList.toggle("active", b.dataset.rate === "1"));
 
