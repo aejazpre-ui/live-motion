@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta name="visual-release" content="20261217135533">
 <meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -606,8 +607,8 @@ dialog h2{font-size:16px;padding-right:8px}.dialogHead{margin-bottom:10px}.dnav{
 .preview span,.preview button{position:absolute;color:#742436;font-size:14px}
 .preview button{top:calc(50% + 20px);border:1px solid #bda09f;border-radius:8px;padding:7px 14px;background:white;cursor:pointer}
 </style></head><body><header><div class="top"><div class="word"><svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="4.3" ry="10.6" transform="rotate(0 12 12)" stroke-width=".85"/><ellipse cx="12" cy="12" rx="4.3" ry="10.6" transform="rotate(45 12 12)" stroke-width=".85"/><ellipse cx="12" cy="12" rx="4.3" ry="10.6" transform="rotate(90 12 12)" stroke-width=".85"/><ellipse cx="12" cy="12" rx="4.3" ry="10.6" transform="rotate(135 12 12)" stroke-width=".85"/></svg><div><strong>Visual Index</strong><small>视觉参考库</small></div></div>
-<nav aria-label="素材库切换"><a href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path fill="currentColor" d="m10 9 5 3-5 3z"/></svg>动图库 <span>33</span></a><a href="styles.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-4 3 2 4-5 6 6"/></svg>风格库 <span>24</span></a></nav>
-<div class="kit"><span id="advice">下载skill不建议覆盖，给Agent对比自己的库优化</span><a aria-describedby="advice" class="skill" title="艺术产品拍摄与 LIVE 动效完整 Skill（ZIP）" href="xhs-art-product-shoot.zip?v=20261217" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 Skill</a></div></div></header>
+<nav aria-label="素材库切换"><a href="index.html?rev=20261217135533"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path fill="currentColor" d="m10 9 5 3-5 3z"/></svg>动图库 <span>33</span></a><a href="styles.html?rev=20261217135533" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-4 3 2 4-5 6 6"/></svg>风格库 <span>24</span></a></nav>
+<div class="kit"><span id="advice">下载skill不建议覆盖，给Agent对比自己的库优化</span><a aria-describedby="advice" class="skill" title="艺术产品拍摄与 LIVE 动效完整 Skill（ZIP）" href="xhs-art-product-shoot.zip?v=20261217135533" download><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 Skill</a></div></div></header>
 <main><p class="note"><b>P.S.</b>只作为风格参考。场景、动作、服装、道具，建议自己多把控。</p><section class="headrow"><div><h1>艺术产品风格<small><span class="hoverhint">悬停切换人物，</span>点击查看对照</small></h1></div><div class="tools"><label class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><input class="search-input" id="searchInput" type="search" aria-label="搜索编号或风格" placeholder="搜索编号或风格"></label><div class="kind"><button aria-pressed="true" data-view="still">产品静物</button><button aria-pressed="false" data-view="person">人物互动</button></div></div></section>
 <div class="filters"><div id="tierTabs"></div><div class="sortbar"><button type="button" id="recent" aria-pressed="false" title="再次点击恢复默认排序"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3v18m-4-4 4 4 4-4M11 5h11m-11 5h8m-8 5h5"/></svg>最新更新</button><span id="countText" aria-live="polite"></span></div></div><div class="grid" id="grid"></div></main>
 <dialog id="viewer"><div class="dialogHead"><h2></h2><button class="plain" aria-label="关闭" id="dismiss">×</button></div><div class="photos"></div><div class="dnav"><button class="plain" id="prev">← 上一款</button><span id="position"></span><button class="plain" id="next">下一款 →</button></div></dialog>
@@ -632,7 +633,7 @@ function render(){
  const q=$('#searchInput').value.toLowerCase().trim();
  list=items.filter(v=>v[kind]&&(group==='全部'||v.group===group)&&(!q||(/^#?\d+$/.test(q)?v.n==Number(q.replace('#','')):(v.name+v.group+v.keywords).toLowerCase().includes(q))));
  applyOrder(list);$('#countText').textContent=list.length+' 种风格';
- grid.innerHTML=list.map((v,i)=>`<button class="card art" data-i="${i}"><span class="media-wrap"><img alt="${v.name}" data-src="${v[kind]}.webp" decoding="async">${v.person?`<img class="alternate" fetchpriority="low" data-src="${v[kind==='still'?'person':'still']}.webp" alt="" decoding="async" onload="this.classList.add('ready')"><span class="pair"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="15" rx="2"/><path d="M3 7v12q0 2 2 2h12"/></svg> 双图对照</span>`:''}</span><span class="caption"><span>${id(v)}</span><strong>${v.name}</strong></span></button>`).join('')||'<div class="empty">暂无匹配的图片　<button id="reset">清空筛选</button></div>';
+ grid.innerHTML=list.map((v,i)=>`<button class="card art" data-i="${i}"><span class="media-wrap"><img alt="${v.name}" data-src="${v[kind]}.webp?v=20261217135533" decoding="async">${v.person?`<img class="alternate" fetchpriority="low" data-src="${v[kind==='still'?'person':'still']}.webp?v=20261217135533" alt="" decoding="async" onload="this.classList.add('ready')"><span class="pair"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="15" rx="2"/><path d="M3 7v12q0 2 2 2h12"/></svg> 双图对照</span>`:''}</span><span class="caption"><span>${id(v)}</span><strong>${v.name}</strong></span></button>`).join('')||'<div class="empty">暂无匹配的图片　<button id="reset">清空筛选</button></div>';
  grid.querySelectorAll('img:first-child').forEach(el=>lazy.observe(el));
  if(matchMedia('(any-hover:hover)').matches)grid.querySelectorAll('.alternate').forEach(el=>lazy.observe(el));
 }
@@ -646,7 +647,7 @@ function loadPreview(box){
   img.onload=()=>{clearTimeout(timer);img.style.visibility='visible';status.hidden=retry.hidden=true};
   img.onerror=()=>{clearTimeout(timer);status.textContent='预览加载失败';retry.hidden=false};
   timer=setTimeout(()=>{status.textContent='加载较慢，仍在尝试';retry.hidden=false},6000);
-  img.src=img.dataset.file+(again?'?retry='+Date.now():'');
+  img.src=img.dataset.file+(again?'&retry='+Date.now():'');
  }
  retry.onclick=()=>start(true);
  start(false);
@@ -654,7 +655,7 @@ function loadPreview(box){
 function show(i){
  pos=(i+list.length)%list.length;const v=list[pos];
  $('dialog h2').innerHTML='<i>'+id(v)+'</i>'+v.name;
- photos.innerHTML=[kind,kind==='still'?'person':'still'].filter(t=>v[t]).map(t=>{const label=t==='still'?'产品静物':'人物互动';return `<figure><div class="preview"><img fetchpriority="high" data-file="${v[t]}.webp" alt="${v.name} · ${label}"><span role="status">加载中…</span><button hidden type="button">重新加载</button></div><figcaption class="photoLabel">${label}<a class="save" download="${id(v)}-${v.name}-${label}.jpg" href="${v[t]}.jpg"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 下载高清图</a></figcaption></figure>`}).join('');
+ photos.innerHTML=[kind,kind==='still'?'person':'still'].filter(t=>v[t]).map(t=>{const label=t==='still'?'产品静物':'人物互动';return `<figure><div class="preview"><img fetchpriority="high" data-file="${v[t]}.webp?v=20261217135533" alt="${v.name} · ${label}"><span role="status">加载中…</span><button hidden type="button">重新加载</button></div><figcaption class="photoLabel">${label}<a class="save" download="${id(v)}-${v.name}-${label}.jpg" href="${v[t]}.jpg?v=20261217135533"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> 下载高清图</a></figcaption></figure>`}).join('');
  photos.querySelectorAll('.preview').forEach(loadPreview);
  $('#position').textContent=(v.person&&innerWidth<=800?'左右滑动对照 · ':'')+(pos+1)+' / '+list.length;
  if(!viewer.open)viewer.showModal();photos.scrollLeft=0;document.body.style.overflow='hidden';
@@ -669,4 +670,65 @@ viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
 $('#prev').onclick=()=>show(pos-1);$('#next').onclick=()=>show(pos+1);
 viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(pos-1);if(e.key==='ArrowRight')show(pos+1)};
 render();
-</script></body></html>
+</script><script>
+(() => {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const rev = document.querySelector('meta[name="visual-release"]').content;
+  const page = new URL(location.href);
+  const file = page.pathname.split('/').pop() || 'index.html';
+  const probe = new URL(file, page);
+  let busy = false, pending = '', last = 0;
+  function apply() {
+    if (!pending || document.hidden || document.querySelector('dialog[open],#modalBackdrop.open,#searchInput:focus')) return;
+    const target = new URL(page);
+    target.searchParams.set('rev', pending);
+    if (target.href === location.href) return;
+    try {
+      sessionStorage.setItem('visual:'+target.pathname+':'+pending, JSON.stringify({
+        query:document.querySelector('#searchInput').value,
+        tab:Array.from(document.querySelectorAll('.tab-btn')).findIndex(b=>b.classList.contains('active')),
+        kind:document.querySelector('.kind [aria-pressed=true]')?.dataset.view,
+        recent:document.querySelector('#recent').getAttribute('aria-pressed')==='true',
+        y:scrollY
+      }));
+    } catch {}
+    location.replace(target.href);
+  }
+  try {
+    const key='visual:'+page.pathname+':'+rev;
+    const state=JSON.parse(sessionStorage.getItem(key));
+    if(state && page.searchParams.get('rev')===rev) {
+      sessionStorage.removeItem(key);
+      document.querySelectorAll('.tab-btn')[state.tab]?.click();
+      if(state.kind==='person') document.querySelector('[data-view="person"]')?.click();
+      if(state.recent) document.querySelector('#recent').click();
+      const input=document.querySelector('#searchInput');
+      input.value=state.query;
+      input.dispatchEvent(new Event('input'));
+      requestAnimationFrame(()=>scrollTo(0,state.y));
+    }
+  } catch {}
+  async function check() {
+    if (pending) return apply();
+    if (document.hidden || busy || Date.now()-last<5000) return;
+    busy=true; last=Date.now();
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),10000);
+    try {
+      probe.searchParams.set('_check',String(last));
+      const response=await fetch(probe,{cache:'no-store',signal:ctl.signal,redirect:'error'});
+      if (!response.ok) return;
+      const html=await response.text();
+      const next=html.match(/<meta name="visual-release" content="([0-9]{14})">/)?.[1];
+      if(next>rev && html.includes('</html>')) { pending=next; apply(); }
+    } catch {} finally {clearTimeout(timer);busy=false;}
+  }
+  new MutationObserver(apply).observe(document.querySelector('dialog,#modalBackdrop'),{attributes:true,attributeFilter:['open','class']});
+  document.querySelector('#searchInput').addEventListener('blur',()=>setTimeout(apply,300));
+  document.addEventListener('visibilitychange',check);
+  addEventListener('pageshow',check);
+  addEventListener('online',check);
+  setInterval(check,120000);
+  check();
+})();
+</script>
+</body></html>
